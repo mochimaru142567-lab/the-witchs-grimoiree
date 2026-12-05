@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Witch's Grimoire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap');
+:root{--bg:#100d18;--panel:#1d1728;--purple:#9d78c7;--gold:#d8bd88;--text:#eee5f5;--muted:#b3a4bf}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#30203e 0%,var(--bg) 55%);color:var(--text);font-family:'Noto Sans Thai',sans-serif;min-height:100vh}
+header{text-align:center;padding:38px 18px 25px}
+.moon{font-size:34px;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',serif;font-size:38px;color:#e4cbf7;margin:8px 0;letter-spacing:1px}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:2px}
+.container{max-width:680px;margin:auto;padding:0 17px 45px}
+.panel{background:rgba(35,26,47,.94);border:1px solid #574267;border-radius:17px;padding:21px;margin-bottom:17px;box-shadow:0 8px 30px #0004}
+h2{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:23px;margin:0 0 17px}
+label{display:block;color:#d8c8e2;font-size:13px;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:13px;background:#130f1c;border:1px solid #665174;border-radius:10px;color:white;font-family:inherit;font-size:14px;outline:none}
+textarea{resize:vertical}
+select:focus,input:focus,textarea:focus{border-color:#c49be7}
+button{border:0;border-radius:11px;padding:14px;font-family:inherit;font-size:14px;cursor:pointer}
+.primary{width:100%;background:linear-gradient(110deg,#79569c,#b18acb);color:white;font-weight:600;margin-top:17px}
+.secondary{background:#382945;color:#eadcf5;width:100%;margin-top:10px}
+.card-input{border:1px solid #59436b;border-radius:12px;padding:13px;margin:12px 0;background:#181220}
+.card-input strong{color:var(--gold);font-size:14px}
+.result-card{border-left:3px solid var(--purple);padding:12px 14px;margin:13px 0;background:#181220;border-radius:0 10px 10px 0}
+.result-card h3{margin:0 0 7px;color:#e2c8f6;font-size:16px}
+.result-card p{font-size:13px;line-height:1.85;color:#d4c6dc;margin:5px 0}
+.summary{background:#30213e;border:1px solid #85659d;border-radius:12px;padding:16px;margin-top:17px;line-height:1.95;font-size:14px}
+.hidden{display:none}
+.note{font-size:12px;color:#b9a9c5;line-height:1.7}
+footer{text-align:center;color:#8f7c9d;font-size:11px;padding:15px}
+@media print{body{background:#fff;color:#222}.panel,.result-card,.summary{background:#fff;color:#222;border-color:#aaa;box-shadow:none}.result-card p,.summary{color:#222}header .subtitle,footer{color:#555}button{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="moon">☾ ✦ ☽</div>
+  <h1>The Witch's Grimoire</h1>
+  <div class="subtitle">A TAROT READING SANCTUARY</div>
+  <p style="color:#c2b1d0;font-size:13px;margin-top:20px">Welcome, little witch.<br>Let the cards reveal what lies beneath.</p>
+</header>
+<main class="container">
+<section class="panel">
+  <h2>✧ Your Question</h2>
+  <label for="topic">หมวดหมู่คำถาม</label>
+  <select id="topic">
+    <option>คำถามทั่วไป</option><option>ความรัก</option><option>การเงิน</option><option>การงาน</option><option>การเรียน</option><option>ครอบครัว</option><option>สุขภาพ</option>
+  </select>
+  <label for="question">คำถามของคุณ</label>
+  <textarea id="question" rows="3" placeholder="คุณอยากรู้อะไรจากไพ่ทาโรต์..."></textarea>
+  <label for="count">จำนวนไพ่</label>
+  <select id="count" onchange="makeCards()">
+    <option value="1">1 ใบ — คำตอบสั้น ๆ</option><option value="3" selected>3 ใบ — อดีต / ปัจจุบัน / แนวโน้ม</option><option value="5">5 ใบ — วิเคราะห์เชิงลึก</option><option value="custom">กำหนดเอง</option>
+  </select>
+  <div id="customArea" class="hidden"><label for="customCount">จำนวนไพ่ที่ต้องการ (1–10)</label><input id="customCount" type="number" min="1" max="10" value="4" onchange="makeCards()"></div>
+</section>
+<section class="panel">
+  <h2>✧ Choose Your Cards</h2>
+  <p class="note">เลือกไพ่จากสำรับ Rider-Waite-Smith และระบุว่าไพ่ตั้งตรงหรือกลับหัว</p>
+  <div id="cardFields"></div>
+  <button class="primary" onclick="readCards()">✦ Reveal The Reading ✦</button>
+</section>
+<section class="panel hidden" id="result">
+  <h2>✧ The Reading ✧</h2>
+  <div id="resultContent"></div>
+  <button class="secondary" onclick="window.print()">Save / Print Reading</button>
+  <button class="secondary" onclick="resetReading()">New Reading</button>
+</section>
+<footer>✦ The cards are a mirror, not a fixed fate. ✦<br>Made with moonlight by Maru</footer>
+</main>
+<script>
+const major = ["The Fool","The Magician","The High Priestess","The Empress","The Emperor","The Hierophant","The Lovers","The Chariot","Strength","The Hermit","Wheel of Fortune","Justice","The Hanged Man","Death","Temperance","The Devil","The Tower","The Star","The Moon","The Sun","Judgement","The World"];
+const suits = ["Wands","Cups","Swords","Pentacles"];
+const ranks = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+const deck = [...major,...suits.flatMap(s=>ranks.map(r=>r+" of "+s))];
+
+const majorMeanings = {
+"The Fool":["การเริ่มต้น การเปิดใจ และการก้าวเข้าสู่ประสบการณ์ใหม่","ความประมาท ความไม่พร้อม หรือการเสี่ยงโดยไม่คิดให้รอบคอบ"],
+"The Magician":["ความสามารถ การสื่อสาร และการใช้ทรัพยากรเพื่อทำให้สิ่งที่ต้องการเกิดขึ้น","การใช้คำพูดเกินจริง ขาดความมั่นใจ หรือใช้ความสามารถไม่เต็มที่"],
+"The High Priestess":["สัญชาตญาณ ความลับ และข้อมูลที่ยังไม่เปิดเผย ควรสังเกตสิ่งที่อยู่เบื้องหลัง","การเพิกเฉยต่อสัญชาตญาณ ความสับสน หรือความลับที่ทำให้ไม่สบายใจ"],
+"The Empress":["การดูแล ความอุดมสมบูรณ์ ความรัก และสิ่งที่เติบโตได้เมื่อได้รับการเอาใจใส่","การละเลยตัวเอง การพึ่งพามากเกินไป หรือการให้จนเสียสมดุล"],
+"The Emperor":["โครงสร้าง ความมั่นคง ขอบเขต และความรับผิดชอบที่ชัดเจน","การควบคุมมากเกินไป ความแข็งกร้าว หรือการขาดระเบียบ"],
+"The Hierophant":["คำแนะนำจากผู้มีประสบการณ์ การเรียนรู้ กฎเกณฑ์ และแนวทางที่เป็นระบบ","การตั้งคำถามกับกรอบเดิม ความคิดไม่ตรงกัน หรือการยึดกฎจนขาดความยืดหยุ่น"],
+"The Lovers":["แรงดึงดูด ความสัมพันธ์ การเลือก และการตัดสินใจให้สอดคล้องกับคุณค่าของตน","ความไม่ลงรอย ความลังเล หรือความต้องการที่ไม่ตรงกัน"],
+"The Chariot":["ความมุ่งมั่น การควบคุมทิศทาง และความก้าวหน้าผ่านวินัย","การเสียทิศทาง ความใจร้อน หรือแรงผลักดันที่ขัดแย้งกัน"],
+"Strength":["ความกล้าหาญ ความอดทน และการจัดการสถานการณ์ด้วยความอ่อนโยนแต่มั่นคง","ความไม่มั่นใจ ความเหนื่อยล้า หรือการตอบสนองด้วยอารมณ์"],
+"The Hermit":["การทบทวนตนเอง การค้นหาคำตอบ และการใช้เวลาอยู่กับความคิด","การแยกตัวมากเกินไป การปิดกั้นความช่วยเหลือ หรือความโดดเดี่ยว"],
+"Wheel of Fortune":["จังหวะชีวิต การเปลี่ยนแปลง และโอกาสที่เกิดจากสถานการณ์ที่พลิกผัน","ความล่าช้า ความผันผวน หรือการรู้สึกว่าควบคุมสถานการณ์ไม่ได้"],
+"Justice":["ความเป็นธรรม เหตุและผล ข้อตกลง และการตัดสินใจอย่างมีข้อมูล","ความไม่เป็นธรรม การหลีกเลี่ยงความรับผิดชอบ หรือข้อมูลที่ยังไม่ครบ"],
+"The Hanged Man":["การหยุดเพื่อมองอีกมุม การยอมรับสิ่งที่ควบคุมไม่ได้ และการรอจังหวะ","การติดค้าง การฝืนรอ หรือการเสียสละโดยไม่เกิดประโยชน์"],
+"Death":["การสิ้นสุดของช่วงหนึ่ง การปล่อยของเก่า และการเปลี่ยนผ่านสู่สิ่งใหม่","การยึดติดกับอดีต การต่อต้านการเปลี่ยนแปลง หรือการยืดเยื้อสิ่งที่ควรจบ"],
+"Temperance":["ความสมดุล การประสานความแตกต่าง และการค่อย ๆ ปรับให้ลงตัว","ความสุดโต่ง ความไม่สมดุล หรือการเร่งรัดจนเสียจังหวะ"],
+"The Devil":["ความยึดติด สิ่งล่อลวง ความสัมพันธ์หรือพฤติกรรมที่ทำให้รู้สึกถูกผูกมัด","การเริ่มตระหนักถึงพันธนาการและพยายามหลุดจากรูปแบบที่ไม่ดี"],
+"The Tower":["การเปลี่ยนแปลงฉับพลัน ความจริงที่เปิดเผย และการรื้อสิ่งที่ไม่มั่นคง","การหลีกเลี่ยงการเปลี่ยนแปลง หรือความตึงเครียดที่สะสมและยังไม่ถูกจัดการ"],
+"The Star":["ความหวัง การเยียวยา แรงบันดาลใจ และการค่อย ๆ กลับมาเชื่อมั่น","ความท้อแท้ ความมั่นใจลดลง หรือการมองไม่เห็นความเป็นไปได้ในตอนนี้"],
+"The Moon":["ความไม่แน่นอน ความกลัว ภาพที่ยังไม่ครบ และความรู้สึกที่ซ่อนอยู่","หมอกควันเริ่มจาง ความจริงบางส่วนปรากฏ หรือความกังวลที่เริ่มคลี่คลาย"],
+"The Sun":["ความชัดเจน ความสุข ความสำเร็จ และการเปิดเผยสิ่งที่เป็นบวก","ความสุขที่ยังไม่เต็มที่ ความล่าช้า หรือการมองโลกในแง่ดีเกินจริง"],
+"Judgement":["การตื่นรู้ การประเมินสิ่งที่ผ่านมา และโอกาสในการตัดสินใจครั้งสำคัญ","การตำหนิตัวเอง การหลีกเลี่ยงการตัดสินใจ หรือการไม่เรียนรู้จากอดีต"],
+"The World":["ความสำเร็จ ความสมบูรณ์ การบรรลุเป้าหมาย และการปิดบทหนึ่งอย่างมีความหมาย","งานที่ยังไม่เสร็จ ความรู้สึกไม่สมบูรณ์ หรือขั้นตอนสุดท้ายที่ยังต้องจัดการ"]
+};
+const rankMeanings = {
+"Ace":["จุดเริ่มต้น โอกาสใหม่ และเมล็ดพันธุ์ของสิ่งที่กำลังจะเติบโต","โอกาสที่ยังไม่พร้อม ความล่าช้า หรือการเริ่มต้นที่ยังขาดพลัง"],
+"Two":["การชั่งน้ำหนัก ทางเลือก และการหาจุดสมดุล","ความลังเล การจัดการหลายเรื่องไม่ลงตัว หรือการตัดสินใจที่เลื่อนออกไป"],
+"Three":["การเติบโต ความร่วมมือ และการพัฒนาจากการลงมือทำ","ความร่วมมือสะดุด การเติบโตล่าช้า หรือแผนที่ยังไม่ประสานกัน"],
+"Four":["ความมั่นคง การพัก การรักษาสิ่งที่มี หรือการตั้งหลัก","ความไม่มั่นคง การหยุดนิ่งนานเกินไป หรือการเปลี่ยนแปลงที่เริ่มจำเป็น"],
+"Five":["ความท้าทาย ความขัดแย้ง การแข่งขัน หรือความรู้สึกขาดบางสิ่ง","การคลี่คลายความขัดแย้ง การฟื้นตัว หรือการหาทางออกหลังช่วงยาก"],
+"Six":["การแลกเปลี่ยน การสนับสนุน ความทรงจำ และการปรับตัวดีขึ้น","ความไม่สมดุลในการให้และรับ การติดอยู่กับอดีต หรือการช่วยเหลือที่มีเงื่อนไข"],
+"Seven":["การประเมินทางเลือก การทดสอบความอดทน และการตัดสินใจอย่างรอบคอบ","ความสับสน การตั้งรับผิดทาง หรือการยอมแพ้ก่อนเห็นผล"],
+"Eight":["การเคลื่อนไหว ความรวดเร็ว การฝึกฝน หรือความก้าวหน้าจากความพยายาม","ความล่าช้า การติดขัด การขาดสมาธิ หรือการเร่งโดยไม่มีแผน"],
+"Nine":["ผลจากความพยายาม ความใกล้สำเร็จ และการรักษาขอบเขตของตน","ความเหนื่อยล้า ความกังวล หรือการเข้าใกล้ขีดจำกัด"],
+"Ten":["บทสรุป ภาระหน้าที่ และผลลัพธ์ที่มาพร้อมความรับผิดชอบ","การปล่อยภาระ การจบวงจรที่หนักหน่วง หรือการรับผิดชอบเกินกำลัง"],
+"Page":["ข่าวสาร ความอยากรู้อยากเห็น การเรียนรู้ และโอกาสระยะแรก","ข่าวสารล่าช้า ความไม่พร้อม หรือความคิดที่ยังไม่เป็นรูปธรรม"],
+"Knight":["การลงมือเดินหน้า ความมุ่งมั่น และการไล่ตามเป้าหมาย","ความใจร้อน ความไม่สม่ำเสมอ หรือการเดินหน้าโดยไม่คิดผลตามมา"],
+"Queen":["วุฒิภาวะ ความเข้าใจ การดูแล และการใช้ประสบการณ์อย่างสมดุล","ความไม่มั่นคงทางอารมณ์ การละเลยตัวเอง หรือการดูแลคนอื่นจนเกินพอดี"],
+"King":["ความรับผิดชอบ ความเชี่ยวชาญ การควบคุมสถานการณ์ และภาวะผู้นำ","การใช้อำนาจผิดทาง ความแข็งกร้าว หรือการขาดวุฒิภาวะในการจัดการ"]
+};
+const suitMeanings = {
+"Wands":["แรงผลักดัน ความทะเยอทะยาน ความคิดสร้างสรรค์ และการลงมือทำ","ความกระตือรือร้น แผนงาน และการริเริ่ม"],
+"Cups":["อารมณ์ ความรัก ความสัมพันธ์ ความรู้สึก และความผูกพัน","หัวใจ ความอ่อนไหว และการเชื่อมโยงกับผู้อื่น"],
+"Swords":["ความคิด การสื่อสาร ความจริง ความขัดแย้ง และการตัดสินใจ","เหตุผล บทสนทนา และความกังวล"],
+"Pentacles":["เงิน งาน ทรัพย์สิน สุขภาพกาย และความมั่นคงในชีวิตประจำวัน","ทรัพยากร ความรับผิดชอบ และผลลัพธ์ที่จับต้องได้"]
+};
+const topicLens = {
+"ความรัก":"เมื่อนำมาอ่านเรื่องความรัก ไพ่ใบนี้สะท้อนมุมของความรู้สึก การแสดงออก ความไว้ใจ และความสัมพันธ์ระหว่างคน",
+"การเงิน":"เมื่อนำมาอ่านเรื่องการเงิน ไพ่ใบนี้สะท้อนรายรับรายจ่าย การบริหารทรัพยากร ความเสี่ยง และความมั่นคง",
+"การงาน":"เมื่อนำมาอ่านเรื่องการงาน ไพ่ใบนี้สะท้อนหน้าที่ ความก้าวหน้า เพื่อนร่วมงาน โอกาส และการตัดสินใจในอาชีพ",
+"การเรียน":"เมื่อนำมาอ่านเรื่องการเรียน ไพ่ใบนี้สะท้อนสมาธิ วินัย การทำความเข้าใจ การสอบ และการพัฒนาทักษะ",
+"ครอบครัว":"เมื่อนำมาอ่านเรื่องครอบครัว ไพ่ใบนี้สะท้อนความสัมพันธ์ การสื่อสาร ความรับผิดชอบ และบรรยากาศภายในบ้าน",
+"สุขภาพ":"เมื่อนำมาอ่านเรื่องสุขภาพ ไพ่ใบนี้ใช้สะท้อนการดูแลตนเอง ความเครียด และการสร้างสมดุล ไม่สามารถใช้วินิจฉัยโรคหรือแทนคำแนะนำแพทย์ได้",
+"คำถามทั่วไป":"ในภาพรวม ไพ่ใบนี้สะท้อนสถานการณ์ ทางเลือก และปัจจัยที่ควรพิจารณา"
+};
+const positions3 = ["อดีต / ที่มา","ปัจจุบัน","แนวโน้ม / อนาคต"];
+const positions5 = ["สถานการณ์","อุปสรรค","สิ่งที่ซ่อนอยู่","คำแนะนำ","แนวโน้ม"];
+const positionMeanings = {
+"อดีต / ที่มา":"พื้นหลังหรือเหตุการณ์ที่ผ่านมา ซึ่งส่งผลต่อสถานการณ์ในตอนนี้",
+"ปัจจุบัน":"สิ่งที่กำลังเกิดขึ้นหรือพลังหลักของสถานการณ์ในขณะนี้",
+"แนวโน้ม / อนาคต":"ทิศทางที่อาจเกิดขึ้นหากสถานการณ์ยังดำเนินไปในลักษณะเดิม ไม่ใช่ผลลัพธ์ที่ตายตัว",
+"สถานการณ์":"ภาพรวมของสถานการณ์ที่กำลังเผชิญ",
+"อุปสรรค":"สิ่งที่ขัดขวาง ความท้าทาย หรือจุดที่ควรระวัง",
+"สิ่งที่ซ่อนอยู่":"ปัจจัย ความรู้สึก หรือรายละเอียดที่อาจยังไม่เห็นชัด",
+"คำแนะนำ":"แนวทางที่ควรนำไปพิจารณาหรือทดลองปรับใช้",
+"แนวโน้ม":"ทิศทางที่มีโอกาสเกิดขึ้นต่อไป"
+};
+function getPositionLabels(count){
+ if(count===3)return positions3;
+ if(count===5)return positions5;
+ if(count===1)return ["ประเด็นหลัก"];
+ return Array.from({length:count},(_,i)=>"ไพ่ใบที่ "+(i+1));
+}
+function meaning(card,reversed,topic,position){
+ let core, extra="";
+ if(majorMeanings[card]) core=majorMeanings[card][reversed?1:0];
+ else {
+   const parts=card.split(" of "), rank=parts[0], suit=parts[1];
+   const r=rankMeanings[rank]||["พลังงานและสถานการณ์ที่กำลังพัฒนา","พลังงานที่ติดขัดหรือยังไม่สมบูรณ์"];
+   const s=suitMeanings[suit]||["สถานการณ์ในชีวิต","สถานการณ์ในชีวิต"];
+   core=r[reversed?1:0]+ " โดยเกี่ยวข้องกับ"+s[0];
+   extra=" ไพ่ชุดนี้เน้นเรื่อง"+s[1]+"เป็นพิเศษ";
+ }
+ const lens=topicLens[topic]||topicLens["คำถามทั่วไป"];
+ const pos=positionMeanings[position]||"เป็นอีกแง่มุมหนึ่งของคำถาม";
+ return `<b>${escapeHTML(pos)}:</b> ${escapeHTML(core+extra)}<br><span style="color:#bca9ca">${escapeHTML(lens)}</span>`;
+}
+function buildSummary(cards,topic,question,labels){
+ const selected=cards.map((c,i)=>({card:c,label:labels[i]}));
+ const parts=selected.map(x=>x.card.name+" ("+x.label+")");
+ const topicName=topic==="คำถามทั่วไป"?"สถานการณ์นี้":topic;
+ let intro="เมื่อพิจารณาไพ่ทั้งหมดร่วมกัน ";
+ if(cards.length===3) intro+="ไพ่ชุดนี้เล่าเรื่องเป็นลำดับจากพื้นหลัง มาสู่สถานการณ์ปัจจุบัน และแนวโน้มข้างหน้า ";
+ else if(cards.length===5) intro+="ไพ่ชุดนี้ช่วยแยกให้เห็นทั้งสถานการณ์ อุปสรรค ปัจจัยที่ซ่อนอยู่ คำแนะนำ และแนวโน้ม ";
+ else intro+="ไพ่แต่ละใบเป็นมุมมองประกอบกัน ไม่ควรแยกอ่านเพียงใบเดียว ";
+ let caution=topic==="สุขภาพ"?" หากมีอาการหรือความกังวล ควรใช้ข้อมูลทางการแพทย์และปรึกษาบุคลากรสุขภาพ":"";
+ return intro+"สำหรับคำถามเรื่อง"+topicName+" (“"+question+"”) ไพ่ที่เปิดคือ "+parts.join(" → ")+". คำทำนายจึงควรอ่านเป็นแนวโน้มและประเด็นให้ทบทวน ไม่ใช่ข้อยืนยันความคิดหรือการกระทำของบุคคลอื่น และไม่ใช่สิ่งที่กำหนดอนาคตแน่นอน."+caution;
+}
+function makeCards(){
+ const countSelect=document.getElementById("count");
+ document.getElementById("customArea").classList.toggle("hidden",countSelect.value!=="custom");
+ let count=countSelect.value==="custom"?Math.min(10,Math.max(1,Number(document.getElementById("customCount").value)||1)):Number(countSelect.value);
+ const labels=getPositionLabels(count);
+ document.getElementById("cardFields").innerHTML=Array.from({length:count},(_,i)=>`
+ <div class="card-input"><strong>✦ Card ${i+1} — ${labels[i]}</strong>
+ <label>ชื่อไพ่</label><select class="cardName"><option value="">เลือกไพ่...</option>${deck.map(c=>`<option value="${c}">${c}</option>`).join("")}</select>
+ <label>สถานะไพ่</label><select class="orientation"><option value="up">Upright — ตั้งตรง</option><option value="down">Reversed — กลับหัว</option></select></div>`).join("");
+}
+async function readCards(){
+ const question=document.getElementById("question").value.trim();
+ const topic=document.getElementById("topic").value;
+ const names=[...document.querySelectorAll(".cardName")], orientations=[...document.querySelectorAll(".orientation")];
+ if(!question){alert("กรุณาใส่คำถามก่อนนะคะ");return}
+ if(names.some(n=>!n.value)){alert("กรุณาเลือกไพ่ให้ครบทุกใบ");return}
+ const cards=names.map((n,i)=>({
+   name:n.value,
+   reversed:orientations[i].value==="down",
+   position:getPositionLabels(names.length)[i]
+ }));
+ const result=document.getElementById("result");
+ const content=document.getElementById("resultContent");
+ result.classList.remove("hidden");
+ content.innerHTML='<p class="note">☾ กำลังเชื่อมต่อ Gemini เพื่ออ่านไพ่ให้คุณ... กรุณารอสักครู่นะคะ</p>';
+ result.scrollIntoView({behavior:"smooth"});
+ try {
+   const response=await fetch("https://witchs-grimorire-api.mochimaru142567.workers.dev/",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({question,topic,cards})
+   });
+   const data=await response.json();
+   if(!response.ok) throw new Error(data.error||"เชื่อมต่อ Gemini ไม่สำเร็จ");
+   if(!data.answer) throw new Error("Gemini ไม่ได้ส่งคำทำนายกลับมา");
+   const safeAnswer=escapeHTML(data.answer).replace(/\n/g,"<br>");
+   content.innerHTML=`
+     <p style="font-size:13px;color:#c6b3d2">คำถาม: ${escapeHTML(question)}</p>
+     <p style="font-size:12px;color:#ad9aba">หมวดหมู่: ${escapeHTML(topic)}</p>
+     <div class="summary" style="line-height:2"><b style="color:#e5c8ff">✦ คำทำนายจาก Gemini</b><br><br>${safeAnswer}</div>
+     <p class="note" style="margin-top:14px">คำทำนายเป็นแนวทางเพื่อการทบทวนตนเอง ไม่ใช่ข้อยืนยันอนาคตหรือคำแนะนำจากผู้เชี่ยวชาญ</p>`;
+ } catch(error) {
+   content.innerHTML=`<div class="summary"><b style="color:#e5c8ff">ยังอ่านไพ่ไม่สำเร็จ</b><br>${escapeHTML(error.message)}<br><br>ลองตรวจสอบการตั้งค่า Worker และ Gemini API Key แล้วกดลองอีกครั้งนะคะ</div>`;
+ }
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function resetReading(){
+ document.getElementById("question").value="";
+ document.getElementById("topic").selectedIndex=0;
+ document.getElementById("count").value="3";
+ document.getElementById("result").classList.add("hidden");
+ makeCards();window.scrollTo({top:0,behavior:"smooth"});
+}
+makeCards();
+</script>
+</body>
+</html>
