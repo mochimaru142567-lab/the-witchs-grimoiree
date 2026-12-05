@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Witch's Grimoire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:#100d18;
+  --panel:#1d1728;
+  --purple:#9d78c7;
+  --gold:#d8bd88;
+  --text:#eee5f5;
+  --muted:#b3a4bf;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at top,#30203e 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:'Noto Sans Thai',sans-serif;
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:38px 18px 25px;
+}
+.moon{font-size:34px;color:var(--gold)}
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;
+  color:#e4cbf7;
+  margin:8px 0;
+  letter-spacing:1px;
+}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:2px}
+.container{max-width:620px;margin:auto;padding:0 17px 45px}
+.panel{
+  background:rgba(35,26,47,.94);
+  border:1px solid #574267;
+  border-radius:17px;
+  padding:21px;
+  margin-bottom:17px;
+  box-shadow:0 8px 30px #0004;
+}
+h2{
+  color:var(--gold);
+  font-family:'Cormorant Garamond',serif;
+  font-size:23px;
+  margin:0 0 17px;
+}
+label{display:block;color:#d8c8e2;font-size:13px;margin:13px 0 7px}
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  background:#130f1c;
+  border:1px solid #665174;
+  border-radius:10px;
+  color:white;
+  font-family:inherit;
+  font-size:14px;
+  outline:none;
+}
+textarea{resize:vertical}
+select:focus,input:focus,textarea:focus{border-color:#c49be7}
+button{
+  border:0;
+  border-radius:11px;
+  padding:14px;
+  font-family:inherit;
+  font-size:14px;
+  cursor:pointer;
+}
+.primary{
+  width:100%;
+  background:linear-gradient(110deg,#79569c,#b18acb);
+  color:white;
+  font-weight:600;
+  margin-top:17px;
+}
+.secondary{
+  background:#382945;
+  color:#eadcf5;
+  width:100%;
+  margin-top:10px;
+}
+.card-input{
+  border:1px solid #59436b;
+  border-radius:12px;
+  padding:13px;
+  margin:12px 0;
+  background:#181220;
+}
+.card-input strong{color:var(--gold);font-size:14px}
+.result-card{
+  border-left:3px solid var(--purple);
+  padding:12px 14px;
+  margin:13px 0;
+  background:#181220;
+  border-radius:0 10px 10px 0;
+}
+.result-card h3{margin:0 0 7px;color:#e2c8f6;font-size:16px}
+.result-card p{font-size:13px;line-height:1.8;color:#d4c6dc;margin:5px 0}
+.summary{
+  background:#30213e;
+  border:1px solid #85659d;
+  border-radius:12px;
+  padding:16px;
+  margin-top:17px;
+  line-height:1.9;
+  font-size:14px;
+}
+.hidden{display:none}
+footer{text-align:center;color:#8f7c9d;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="moon">☾ ✦ ☽</div>
+  <h1>The Witch's Grimoire</h1>
+  <div class="subtitle">A TAROT READING SANCTUARY</div>
+  <p style="color:#c2b1d0;font-size:13px;margin-top:20px">
+    Welcome, little witch.<br>
+    Let the cards reveal what lies beneath.
+  </p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <h2>✧ Your Question</h2>
+  <label>หมวดหมู่คำถาม</label>
+  <select id="topic">
+    <option>คำถามทั่วไป</option>
+    <option>ความรัก</option>
+    <option>การเงิน</option>
+    <option>การงาน</option>
+    <option>การเรียน</option>
+    <option>ครอบครัว</option>
+    <option>สุขภาพ</option>
+  </select>
+
+  <label>คำถามของคุณ</label>
+  <textarea id="question" rows="3" placeholder="คุณอยากรู้อะไรจากไพ่ทาโรต์..."></textarea>
+
+  <label>จำนวนไพ่</label>
+  <select id="count" onchange="makeCards()">
+    <option value="1">1 ใบ — คำตอบสั้น ๆ</option>
+    <option value="3" selected>3 ใบ — วิเคราะห์ภาพรวม</option>
+    <option value="5">5 ใบ — วิเคราะห์เชิงลึก</option>
+    <option value="custom">กำหนดเอง</option>
+  </select>
+
+  <div id="customArea" class="hidden">
+    <label>จำนวนไพ่ที่ต้องการ (1–10)</label>
+    <input id="customCount" type="number" min="1" max="10" value="4" onchange="makeCards()">
+  </div>
+</section>
+
+<section class="panel">
+  <h2>✧ Choose Your Cards</h2>
+  <p style="font-size:12px;color:#b9a9c5">
+    เลือกไพ่ที่คุณเปิดได้จากสำรับ Rider-Waite-Smith
+    พร้อมระบุสถานะของไพ่แต่ละใบ
+  </p>
+  <div id="cardFields"></div>
+  <button class="primary" onclick="readCards()">✦ Reveal The Reading ✦</button>
+</section>
+
+<section class="panel hidden" id="result">
+  <h2>✧ The Reading ✧</h2>
+  <div id="resultContent"></div>
+  <button class="secondary" onclick="window.print()">Save / Print Reading</button>
+  <button class="secondary" onclick="resetReading()">New Reading</button>
+</section>
+
+<footer>
+  ✦ The cards are a mirror, not a fixed fate. ✦<br>
+  Made with moonlight by Maru
+</footer>
+
+</main>
+
+<script>
+const major = [
+"The Fool","The Magician","The High Priestess","The Empress",
+"The Emperor","The Hierophant","The Lovers","The Chariot",
+"Strength","The Hermit","Wheel of Fortune","Justice",
+"The Hanged Man","Death","Temperance","The Devil",
+"The Tower","The Star","The Moon","The Sun",
+"Judgement","The World"
+];
+
+const suits = ["Wands","Cups","Swords","Pentacles"];
+const ranks = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+
+const deck = [
+...major,
+...suits.flatMap(s=>ranks.map(r=>r+" of "+s))
+];
+
+const meanings = {
+"The Fool":"การเริ่มต้นใหม่ อิสระ ความกล้า และการเปิดรับประสบการณ์",
+"The Magician":"ความสามารถ การลงมือทำ และการใช้ทรัพยากรที่มีให้เกิดประโยชน์",
+"The High Priestess":"สัญชาตญาณ ความลับ และสิ่งที่ยังไม่ถูกเปิดเผย",
+"The Empress":"ความอุดมสมบูรณ์ ความรัก การดูแล และการเติบโต",
+"The Emperor":"โครงสร้าง ความมั่นคง อำนาจ และความรับผิดชอบ",
+"The Hierophant":"ประเพณี ความรู้ การศึกษา และแนวทางที่เป็นระบบ",
+"The Lovers":"ความรัก ความสัมพันธ์ และการตัดสินใจจากหัวใจ",
+"The Chariot":"ความมุ่งมั่น การควบคุมสถานการณ์ และชัยชนะ",
+"Strength":"ความอดทน ความเข้มแข็งภายใน และการควบคุมอารมณ์",
+"The Hermit":"การทบทวนตนเอง การอยู่ลำพัง และการค้นหาคำตอบ",
+"Wheel of Fortune":"การเปลี่ยนแปลง วัฏจักร และจังหวะชีวิต",
+"Justice":"ความยุติธรรม เหตุและผล และการตัดสินใจอย่างมีเหตุผล",
+"The Hanged Man":"การหยุดพัก การเสียสละ และการมองจากมุมใหม่",
+"Death":"การสิ้นสุดของช่วงหนึ่งและการเปลี่ยนผ่านสู่สิ่งใหม่",
+"Temperance":"ความสมดุล ความอดทน และการประสานสิ่งที่แตกต่าง",
+"The Devil":"ความยึดติด สิ่งล่อลวง และพันธนาการทางใจ",
+"The Tower":"การเปลี่ยนแปลงฉับพลัน การพังทลายของสิ่งที่ไม่มั่นคง",
+"The Star":"ความหวัง การเยียวยา แรงบันดาลใจ และความเชื่อมั่น",
+"The Moon":"ความไม่แน่นอน ภาพลวงตา และความรู้สึกที่ซ่อนอยู่",
+"The Sun":"ความสุข ความสำเร็จ ความชัดเจน และพลังบวก",
+"Judgement":"การตื่นรู้ การทบทวนอดีต และโอกาสครั้งใหม่",
+"The World":"ความสมบูรณ์ การบรรลุเป้าหมาย และการปิดบทหนึ่งของชีวิต"
+};
+
+const suitMeaning = {
+"Wands":"พลัง ความทะเยอทะยาน ความคิดสร้างสรรค์ และการลงมือทำ",
+"Cups":"อารมณ์ ความรัก ความสัมพันธ์ และความรู้สึก",
+"Swords":"ความคิด การสื่อสาร ความขัดแย้ง และการตัดสินใจ",
+"Pentacles":"เงิน งาน ทรัพย์สิน ความมั่นคง และสิ่งที่จับต้องได้"
+};
+
+const reversedMeaning = {
+"The Fool":"ความประมาท ความลังเล หรือการเริ่มต้นโดยไม่เตรียมตัว",
+"The Magician":"การขาดความมั่นใจ หรือการใช้ความสามารถผิดทาง",
+"The Lovers":"ความไม่ลงรอย ความลังเล หรือความสัมพันธ์ที่ไม่สมดุล",
+"The Star":"ความหมดหวังชั่วคราว หรือความยากในการมองเห็นทางออก",
+"The Moon":"ความสับสน ความกลัว หรือความจริงที่เริ่มปรากฏ",
+"The Sun":"ความสุขที่ล่าช้า หรือความมั่นใจที่ลดลง",
+"The Tower":"การต่อต้านการเปลี่ยนแปลง หรือวิกฤตที่ถูกยืดเวลา",
+"Death":"การยึดติดกับอดีต และไม่พร้อมปล่อยวาง"
+};
+
+function meaning(card,reversed){
+  let text=meanings[card];
+  if(!text){
+    const suit=card.split(" of ")[1];
+    const rank=card.split(" of ")[0];
+    const rankText={
+      Ace:"จุดเริ่มต้นและโอกาสใหม่",
+      Two:"ทางเลือกและความสมดุล",
+      Three:"การเติบโตและการร่วมมือ",
+      Four:"ความมั่นคงและการหยุดพัก",
+      Five:"ความท้าทายและความขัดแย้ง",
+      Six:"การให้ การรับ และความทรงจำ",
+      Seven:"การประเมินสถานการณ์และความอดทน",
+      Eight:"การเคลื่อนไหวและความก้าวหน้า",
+      Nine:"ผลลัพธ์และการใกล้บรรลุเป้าหมาย",
+      Ten:"บทสรุปและความรับผิดชอบ",
+      Page:"ข่าวสารและการเรียนรู้",
+      Knight:"การเดินหน้าและความมุ่งมั่น",
+      Queen:"ความเข้าใจและวุฒิภาวะ",
+      King:"ความเป็นผู้นำและการควบคุม"
+    };
+    text=rankText[rank]+" ในเรื่อง"+suitMeaning[suit];
+  }
+  if(reversed){
+    return reversedMeaning[card] || "พลังงานของไพ่ใบนี้อาจติดขัด ล่าช้า หรือแสดงออกภายในมากกว่าภายนอก โดยควรพิจารณาความหมายร่วมกับไพ่ใบอื่น";
+  }
+  return text;
+}
+
+function makeCards(){
+  const countSelect=document.getElementById("count");
+  const custom=document.getElementById("customArea");
+  custom.classList.toggle("hidden",countSelect.value!=="custom");
+
+  let count=countSelect.value==="custom"
+    ? Math.min(10,Math.max(1,Number(document.getElementById("customCount").value)||1))
+    : Number(countSelect.value);
+
+  const names=count===3
+    ? ["อดีต / ที่มา","ปัจจุบัน","แนวโน้ม / อนาคต"]
+    : count===5
+    ? ["สถานการณ์","อุปสรรค","สิ่งที่ซ่อนอยู่","คำแนะนำ","แนวโน้ม"]
+    : Array.from({length:count},(_,i)=>"ไพ่ใบที่ "+(i+1));
+
+  document.getElementById("cardFields").innerHTML=
+  Array.from({length:count},(_,i)=>`
+    <div class="card-input">
+      <strong>✦ Card ${i+1} — ${names[i]}</strong>
+      <label>ชื่อไพ่</label>
+      <select class="cardName">
+        <option value="">เลือกไพ่...</option>
+        ${deck.map(c=>`<option value="${c}">${c}</option>`).join("")}
+      </select>
+      <label>สถานะไพ่</label>
+      <select class="orientation">
+        <option value="up">Upright — ตั้งตรง</option>
+        <option value="down">Reversed — กลับหัว</option>
+      </select>
+    </div>
+  `).join("");
+}
+
+function readCards(){
+  const question=document.getElementById("question").value.trim();
+  const topic=document.getElementById("topic").value;
+  const names=[...document.querySelectorAll(".cardName")];
+  const orientations=[...document.querySelectorAll(".orientation")];
+
+  if(!question){
+    alert("กรุณาใส่คำถามก่อนนะคะ");
+    return;
+  }
+  if(names.some(n=>!n.value)){
+    alert("กรุณาเลือกไพ่ให้ครบทุกใบ");
+    return;
+  }
+
+  const cards=names.map((n,i)=>({
+    name:n.value,
+    reversed:orientations[i].value==="down"
+  }));
+
+  const interpretations=cards.map((c,i)=>{
+    const label=cards.length===3
+      ? ["อดีต / ที่มา","ปัจจุบัน","แนวโน้ม / อนาคต"][i]
+      : cards.length===5
+      ? ["สถานการณ์","อุปสรรค","สิ่งที่ซ่อนอยู่","คำแนะนำ","แนวโน้ม"][i]
+      : "ไพ่ใบที่ "+(i+1);
+
+    return `
+      <div class="result-card">
+        <h3>✧ ${label}</h3>
+        <p><b>${c.name}</b> — ${c.reversed?"Reversed / กลับหัว":"Upright / ตั้งตรง"}</p>
+        <p>${meaning(c.name,c.reversed)}</p>
+      </div>
+    `;
+  });
+
+  const summary=cards.map(c=>meaning(c.name,c.reversed)).join(" ");
+
+  document.getElementById("resultContent").innerHTML=`
+    <p style="font-size:13px;color:#c6b3d2">คำถาม: ${escapeHTML(question)}</p>
+    <p style="font-size:12px;color:#ad9aba">หมวดหมู่: ${escapeHTML(topic)}</p>
+    ${interpretations.join("")}
+    <div class="summary">
+      <b style="color:#e5c8ff">✦ ภาพรวมของไพ่</b><br>
+      ไพ่ทั้งหมดสะท้อนประเด็นที่เกี่ยวข้องกับคำถามของคุณดังนี้:
+      ${summary}
+      <br><br>
+      <span style="color:#d9c2e9">โปรดใช้คำทำนายเป็นแนวทางในการทบทวนตนเอง ไม่ใช่ข้อสรุปที่กำหนดอนาคตอย่างตายตัว</span>
+    </div>
+  `;
+
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function resetReading(){
+  document.getElementById("question").value="";
+  makeCards();
+  document.getElementById("result").classList.add("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+makeCards();
+</script>
+</body>
+</html>
